@@ -111,7 +111,7 @@ type ResolveTargetOptions struct {
 	TownRoot   string
 	WorkDesc   string // Description for dog dispatch (defaults to HookBead if empty)
 	BaseBranch string // Override base branch for polecat worktree
-	Effort     string // Claude reasoning-effort level (--effort), empty = inherit ambient
+	Effort     string // Claude reasoning-effort level (--effort), empty = gt's CLAUDE_CODE_EFFORT_LEVEL, else high
 }
 
 // ResolvedTarget holds the results of target resolution.

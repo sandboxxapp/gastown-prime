@@ -5657,6 +5657,73 @@ func TestBuildStartupCommandFromConfig_NoEffortFlagWhenUnset(t *testing.T) {
 	}
 }
 
+// TestBuildStartupCommandFromConfig_EffortSetsEnvLevel checks the level the
+// agent actually runs at, not only the argv: the startup command's `exec env`
+// must carry CLAUDE_CODE_EFFORT_LEVEL=<effort>, because Claude Code ranks that
+// env var above --effort and gt's shell value would otherwise win
+// (sbx-gastown-zovz3a).
+func TestBuildStartupCommandFromConfig_EffortSetsEnvLevel(t *testing.T) {
+	t.Setenv("CLAUDE_CODE_EFFORT_LEVEL", "high")
+	townRoot := t.TempDir()
+	rigPath := filepath.Join(townRoot, "testrig")
+
+	if err := SaveTownSettings(TownSettingsPath(townRoot), NewTownSettings()); err != nil {
+		t.Fatalf("SaveTownSettings: %v", err)
+	}
+	if err := SaveRigSettings(RigSettingsPath(rigPath), NewRigSettings()); err != nil {
+		t.Fatalf("SaveRigSettings: %v", err)
+	}
+
+	cmd, err := BuildStartupCommandFromConfig(AgentEnvConfig{
+		Role:     "polecat",
+		Rig:      "testrig",
+		TownRoot: townRoot,
+		Effort:   "medium",
+	}, rigPath, "", "")
+	if err != nil {
+		t.Fatalf("BuildStartupCommandFromConfig: %v", err)
+	}
+
+	if !strings.Contains(cmd, "CLAUDE_CODE_EFFORT_LEVEL=medium ") {
+		t.Errorf("Effort=medium should set CLAUDE_CODE_EFFORT_LEVEL=medium in the startup env, got: %q", cmd)
+	}
+	if strings.Contains(cmd, "CLAUDE_CODE_EFFORT_LEVEL=high") {
+		t.Errorf("the shell's CLAUDE_CODE_EFFORT_LEVEL=high must not override Effort=medium, got: %q", cmd)
+	}
+	if !strings.Contains(cmd, "--effort medium") {
+		t.Errorf("Effort=medium should still append --effort medium, got: %q", cmd)
+	}
+}
+
+// TestBuildStartupCommandFromConfig_NoEffortKeepsEnvDefault pins today's
+// behaviour with no --effort: the shell's CLAUDE_CODE_EFFORT_LEVEL, else high.
+func TestBuildStartupCommandFromConfig_NoEffortKeepsEnvDefault(t *testing.T) {
+	townRoot := t.TempDir()
+	rigPath := filepath.Join(townRoot, "testrig")
+
+	if err := SaveTownSettings(TownSettingsPath(townRoot), NewTownSettings()); err != nil {
+		t.Fatalf("SaveTownSettings: %v", err)
+	}
+	if err := SaveRigSettings(RigSettingsPath(rigPath), NewRigSettings()); err != nil {
+		t.Fatalf("SaveRigSettings: %v", err)
+	}
+
+	for _, tt := range []struct{ shell, want string }{{"", "high"}, {"max", "max"}} {
+		t.Setenv("CLAUDE_CODE_EFFORT_LEVEL", tt.shell)
+		cmd, err := BuildStartupCommandFromConfig(AgentEnvConfig{
+			Role:     "polecat",
+			Rig:      "testrig",
+			TownRoot: townRoot,
+		}, rigPath, "", "")
+		if err != nil {
+			t.Fatalf("BuildStartupCommandFromConfig: %v", err)
+		}
+		if !strings.Contains(cmd, "CLAUDE_CODE_EFFORT_LEVEL="+tt.want+" ") {
+			t.Errorf("shell=%q, no Effort: want CLAUDE_CODE_EFFORT_LEVEL=%s in the startup env, got: %q", tt.shell, tt.want, cmd)
+		}
+	}
+}
+
 func TestBuildStartupCommandFromConfig_NoEffortFlagForNonClaude(t *testing.T) {
 	t.Parallel()
 	townRoot := t.TempDir()
