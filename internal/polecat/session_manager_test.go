@@ -245,12 +245,6 @@ func TestPolecatCommandFormat(t *testing.T) {
 	}
 }
 
-// TestPolecatStartInjectsFallbackEnvVars verifies that the polecat session
-// startup injects GT_BRANCH and GT_POLECAT_PATH into the startup command.
-// These env vars are critical for gt done's nuked-worktree fallback:
-// when the polecat's cwd is deleted, gt done uses these to determine
-// the branch and path without a working directory.
-// Regression test for PR #1402.
 // TestStartEnvConfigsCarryEffort checks that a sling --effort level reaches
 // both env sources Start builds: the startup command's `exec env` (what the
 // agent runs with) and the tmux session env. Claude Code ranks
@@ -273,6 +267,12 @@ func TestStartEnvConfigsCarryEffort(t *testing.T) {
 	}
 }
 
+// TestPolecatStartInjectsFallbackEnvVars verifies that the polecat session
+// startup injects GT_BRANCH and GT_POLECAT_PATH into the startup command.
+// These env vars are critical for gt done's nuked-worktree fallback:
+// when the polecat's cwd is deleted, gt done uses these to determine
+// the branch and path without a working directory.
+// Regression test for PR #1402.
 func TestPolecatStartInjectsFallbackEnvVars(t *testing.T) {
 	rigName := "gastown"
 	polecatName := "Toast"
