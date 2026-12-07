@@ -1315,3 +1315,34 @@ func TestClaudeConfigDir_EnvVar(t *testing.T) {
 		t.Errorf("ClaudeConfigDir() = %q, want %q", got, customDir)
 	}
 }
+
+// TestAgentEnv_EffortLevel pins the CLAUDE_CODE_EFFORT_LEVEL precedence.
+// Claude Code ranks this env var above the --effort flag, so a per-session
+// Effort must land here or `gt sling --effort` is overridden (sbx-gastown-zovz3a).
+func TestAgentEnv_EffortLevel(t *testing.T) {
+	tests := []struct {
+		name   string
+		shell  string
+		effort string
+		want   string
+	}{
+		{name: "no effort, no shell value defaults to high", shell: "", effort: "", want: "high"},
+		{name: "no effort propagates shell value", shell: "max", effort: "", want: "max"},
+		{name: "effort with no shell value", shell: "", effort: "medium", want: "medium"},
+		{name: "effort wins over shell value", shell: "high", effort: "low", want: "low"},
+		{name: "effort xhigh", shell: "high", effort: "xhigh", want: "xhigh"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("CLAUDE_CODE_EFFORT_LEVEL", tt.shell)
+			env := AgentEnv(AgentEnvConfig{
+				Role:      "polecat",
+				Rig:       "myrig",
+				AgentName: "Toast",
+				TownRoot:  "/town",
+				Effort:    tt.effort,
+			})
+			assertEnv(t, env, "CLAUDE_CODE_EFFORT_LEVEL", tt.want)
+		})
+	}
+}

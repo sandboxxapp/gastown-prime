@@ -174,7 +174,7 @@ func init() {
 	slingCmd.Flags().StringArrayVar(&slingGCPs, "gcp", nil, "GCP SA impersonation profile, can be repeated (e.g., --gcp terraform-plan)")
 	slingCmd.Flags().StringArrayVar(&slingSecrets, "secrets", nil, "Scoped app/service credential profile to inject as env vars, can be repeated (e.g., --secrets community-admin)")
 	slingCmd.Flags().BoolVar(&slingFresh, "fresh", false, "Skip idle-polecat reuse; always allocate a new named slot from the namepool")
-	slingCmd.Flags().StringVar(&slingEffort, "effort", "", "Claude reasoning-effort level for the spawned polecat (low|medium|high|xhigh|max); default inherits the ambient effortLevel from settings")
+	slingCmd.Flags().StringVar(&slingEffort, "effort", "", "Claude reasoning-effort level for the spawned polecat (low|medium|high|xhigh|max); sets CLAUDE_CODE_EFFORT_LEVEL for the session; default is the CLAUDE_CODE_EFFORT_LEVEL gt runs with, else high")
 
 	slingCmd.AddCommand(slingRespawnResetCmd)
 	rootCmd.AddCommand(slingCmd)

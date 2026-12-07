@@ -35,7 +35,7 @@ type SpawnedPolecatInfo struct {
 	// Internal fields for deferred session start
 	account  string
 	agent    string
-	effort   string            // Claude reasoning-effort level (--effort), empty = inherit ambient
+	effort   string            // Claude reasoning-effort level (--effort), empty = the CLAUDE_CODE_EFFORT_LEVEL gt runs with, else high
 	extraEnv map[string]string // GCP tokens, ADC blocking env vars
 }
 
@@ -58,7 +58,7 @@ type SlingSpawnOptions struct {
 	Agent      string // Agent override for this spawn (e.g., "gemini", "codex", "claude-haiku")
 	BaseBranch string // Override base branch for polecat worktree (e.g., "develop", "release/v2")
 	Fresh      bool   // Skip idle-polecat reuse; always allocate a new named slot from the namepool
-	Effort     string // Claude reasoning-effort level (--effort), empty = inherit ambient
+	Effort     string // Claude reasoning-effort level (--effort), empty = the CLAUDE_CODE_EFFORT_LEVEL gt runs with, else high
 }
 
 // SpawnPolecatForSling creates a fresh polecat and optionally starts its session.

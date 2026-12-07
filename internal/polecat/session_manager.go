@@ -83,8 +83,10 @@ type SessionStartOptions struct {
 	ExtraEnv map[string]string
 
 	// Effort is the Claude Code reasoning-effort level for this session
-	// (low|medium|high|xhigh|max). When non-empty, `--effort <level>` is appended
-	// to the Claude startup command. Empty inherits the ambient effortLevel.
+	// (low|medium|high|xhigh|max). When non-empty, it sets CLAUDE_CODE_EFFORT_LEVEL
+	// for the session (startup command and tmux env) and `--effort <level>` is
+	// appended to the Claude startup command. Empty keeps the AgentEnv default:
+	// the shell's CLAUDE_CODE_EFFORT_LEVEL, else "high".
 	Effort string
 }
 
@@ -228,6 +230,39 @@ func (m *SessionManager) polecatSlot(polecat string) int {
 	return slot
 }
 
+// startupAgentEnvConfig is the AgentEnvConfig for the `exec env ... claude`
+// startup command. Its env is what the agent process actually runs with.
+func (m *SessionManager) startupAgentEnvConfig(polecat, townRoot, sessionID, beacon string, opts SessionStartOptions) config.AgentEnvConfig {
+	return config.AgentEnvConfig{
+		Role:        "polecat",
+		Rig:         m.rig.Name,
+		AgentName:   polecat,
+		TownRoot:    townRoot,
+		Prompt:      beacon,
+		Issue:       opts.Issue,
+		Topic:       "assigned",
+		SessionName: sessionID,
+		Effort:      opts.Effort,
+	}
+}
+
+// tmuxAgentEnvConfig is the AgentEnvConfig for the tmux session env (-e flags),
+// which the initial shell and tmux show-environment see. Effort must be set
+// here as well as in startupAgentEnvConfig, or the session table reports the
+// default CLAUDE_CODE_EFFORT_LEVEL while the agent runs at the requested one.
+func (m *SessionManager) tmuxAgentEnvConfig(polecat, townRoot, sessionID string, opts SessionStartOptions) config.AgentEnvConfig {
+	return config.AgentEnvConfig{
+		Role:             "polecat",
+		Rig:              m.rig.Name,
+		AgentName:        polecat,
+		TownRoot:         townRoot,
+		RuntimeConfigDir: opts.RuntimeConfigDir,
+		Agent:            opts.Agent,
+		SessionName:      sessionID,
+		Effort:           opts.Effort,
+	}
+}
+
 // Start creates and starts a new session for a polecat.
 func (m *SessionManager) Start(polecat string, opts SessionStartOptions) error {
 	if !m.hasPolecat(polecat) {
@@ -314,17 +349,9 @@ func (m *SessionManager) Start(polecat string, opts SessionStartOptions) error {
 	command := opts.Command
 	if command == "" {
 		var err error
-		command, err = config.BuildStartupCommandFromConfig(config.AgentEnvConfig{
-			Role:        "polecat",
-			Rig:         m.rig.Name,
-			AgentName:   polecat,
-			TownRoot:    townRoot,
-			Prompt:      beacon,
-			Issue:       opts.Issue,
-			Topic:       "assigned",
-			SessionName: sessionID,
-			Effort:      opts.Effort,
-		}, m.rig.Path, beacon, opts.Agent)
+		command, err = config.BuildStartupCommandFromConfig(
+			m.startupAgentEnvConfig(polecat, townRoot, sessionID, beacon, opts),
+			m.rig.Path, beacon, opts.Agent)
 		if err != nil {
 			return fmt.Errorf("building startup command: %w", err)
 		}
@@ -365,15 +392,7 @@ func (m *SessionManager) Start(polecat string, opts SessionStartOptions) error {
 	// beads from the town database, not the per-rig database.
 	townBeadsDir := filepath.Join(townRoot, ".beads")
 
-	envVars := config.AgentEnv(config.AgentEnvConfig{
-		Role:             "polecat",
-		Rig:              m.rig.Name,
-		AgentName:        polecat,
-		TownRoot:         townRoot,
-		RuntimeConfigDir: opts.RuntimeConfigDir,
-		Agent:            opts.Agent,
-		SessionName:      sessionID,
-	})
+	envVars := config.AgentEnv(m.tmuxAgentEnvConfig(polecat, townRoot, sessionID, opts))
 	// AgentEnv already sets GT_ROLE, GT_RIG, GT_POLECAT, BD_ACTOR,
 	// BD_DOLT_AUTO_COMMIT, etc. Layer in polecat-session-specific vars.
 	envVars["GT_POLECAT_PATH"] = workDir

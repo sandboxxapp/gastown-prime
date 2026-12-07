@@ -1472,8 +1472,8 @@ func withRoleSettingsFlag(rc *RuntimeConfig, role, rigPath string) *RuntimeConfi
 var ValidEffortLevels = []string{"low", "medium", "high", "xhigh", "max"}
 
 // ValidateEffortLevel returns an error if level is not an accepted Claude Code
-// reasoning-effort level. An empty level is valid (means "unset" — inherit the
-// ambient effortLevel from settings).
+// reasoning-effort level. An empty level is valid (means "unset" — the session
+// gets AgentEnv's default CLAUDE_CODE_EFFORT_LEVEL: the shell's value, else "high").
 func ValidateEffortLevel(level string) error {
 	if level == "" {
 		return nil
@@ -1490,6 +1490,8 @@ func ValidateEffortLevel(level string) error {
 // a non-empty effort level is requested. Other agents (codex, gemini, ...) don't
 // understand the flag, so it's only injected for Claude. Placed in Args (before
 // the positional prompt) so the final command is `claude ... --effort <level> "<prompt>"`.
+// The flag alone does not set the level: Claude Code ranks CLAUDE_CODE_EFFORT_LEVEL
+// above --effort, so AgentEnv sets that env var from the same level (sbx-gastown-zovz3a).
 func withEffortFlag(rc *RuntimeConfig, effort string) *RuntimeConfig {
 	if rc == nil || effort == "" {
 		return rc

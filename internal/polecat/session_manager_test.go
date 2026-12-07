@@ -245,6 +245,28 @@ func TestPolecatCommandFormat(t *testing.T) {
 	}
 }
 
+// TestStartEnvConfigsCarryEffort checks that a sling --effort level reaches
+// both env sources Start builds: the startup command's `exec env` (what the
+// agent runs with) and the tmux session env. Claude Code ranks
+// CLAUDE_CODE_EFFORT_LEVEL above --effort, so a level carried only in the argv
+// runs at the env default instead (sbx-gastown-zovz3a).
+func TestStartEnvConfigsCarryEffort(t *testing.T) {
+	t.Setenv("CLAUDE_CODE_EFFORT_LEVEL", "high")
+	m := NewSessionManager(tmux.NewTmux(), &rig.Rig{Name: "gastown", Path: "/tmp/fake-town/gastown"})
+
+	for _, tt := range []struct{ effort, want string }{{"medium", "medium"}, {"max", "max"}, {"", "high"}} {
+		opts := SessionStartOptions{Issue: "gt-abc", Effort: tt.effort}
+		startup := config.AgentEnv(m.startupAgentEnvConfig("Toast", "/tmp/fake-town", "gt-Toast", "beacon", opts))
+		session := config.AgentEnv(m.tmuxAgentEnvConfig("Toast", "/tmp/fake-town", "gt-Toast", opts))
+		if got := startup["CLAUDE_CODE_EFFORT_LEVEL"]; got != tt.want {
+			t.Errorf("Effort=%q: startup CLAUDE_CODE_EFFORT_LEVEL = %q, want %q", tt.effort, got, tt.want)
+		}
+		if got := session["CLAUDE_CODE_EFFORT_LEVEL"]; got != tt.want {
+			t.Errorf("Effort=%q: tmux session CLAUDE_CODE_EFFORT_LEVEL = %q, want %q", tt.effort, got, tt.want)
+		}
+	}
+}
+
 // TestPolecatStartInjectsFallbackEnvVars verifies that the polecat session
 // startup injects GT_BRANCH and GT_POLECAT_PATH into the startup command.
 // These env vars are critical for gt done's nuked-worktree fallback:

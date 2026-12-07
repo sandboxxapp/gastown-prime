@@ -74,9 +74,12 @@ type AgentEnvConfig struct {
 	SessionName string
 
 	// Effort is the Claude Code reasoning-effort level for this session
-	// (low|medium|high|xhigh|max). When non-empty, `--effort <level>` is appended
-	// to the Claude command line. Empty means "inherit the ambient effortLevel".
-	// Ignored for non-Claude agents. Not emitted as an environment variable.
+	// (low|medium|high|xhigh|max). When non-empty, AgentEnv sets
+	// CLAUDE_CODE_EFFORT_LEVEL to it and `--effort <level>` is appended to the
+	// Claude command line (Claude agents only). The env var is what takes
+	// effect: Claude Code ranks CLAUDE_CODE_EFFORT_LEVEL above --effort.
+	// Empty means the AgentEnv default: the shell's CLAUDE_CODE_EFFORT_LEVEL,
+	// else "high".
 	Effort string
 }
 
@@ -208,11 +211,17 @@ func AgentEnv(cfg AgentEnvConfig) map[string]string {
 	env["NODE_OPTIONS"] = ""
 
 	// Set Claude Code effort level for all agents. Opus 4.6 defaults to "medium"
-	// which under-utilizes the model's reasoning capability. Propagate any
-	// user-level override (from shell env); otherwise default to "high".
+	// which under-utilizes the model's reasoning capability. A per-session level
+	// (gt sling --effort) wins; otherwise propagate any user-level override
+	// (from shell env); otherwise default to "high".
 	// Users can set CLAUDE_CODE_EFFORT_LEVEL=max in their profile for maximum
 	// reasoning depth (Opus 4.6 only, more expensive).
-	if effortLevel := os.Getenv("CLAUDE_CODE_EFFORT_LEVEL"); effortLevel != "" {
+	// cfg.Effort must land here, not only in the --effort argv flag: Claude Code
+	// ranks this env var above --effort, so a flag alone is overridden by the
+	// default below (sbx-gastown-zovz3a).
+	if cfg.Effort != "" {
+		env["CLAUDE_CODE_EFFORT_LEVEL"] = cfg.Effort
+	} else if effortLevel := os.Getenv("CLAUDE_CODE_EFFORT_LEVEL"); effortLevel != "" {
 		env["CLAUDE_CODE_EFFORT_LEVEL"] = effortLevel
 	} else {
 		env["CLAUDE_CODE_EFFORT_LEVEL"] = "high"
