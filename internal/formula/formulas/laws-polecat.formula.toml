@@ -1,6 +1,6 @@
 formula = "laws-polecat"
-description = "Constraints for polecats -- the laws they must follow when executing work in any rig. SPLIT under sbx-gastown-2ey6o: this file carries the inline SAFETY CORE (#0-#6, #8, #10, #13 -- orientation, every irreversible prohibition, and the headless-decision carve-out); laws #7, #9, #11, #12 and the law #4 credential detail are the context-db-resolved TAIL at concept bridge.laws.polecat."
-version = 13
+description = "Constraints for polecats -- the laws they must follow when executing work in any rig. SPLIT under sbx-gastown-2ey6o: this file carries the inline SAFETY CORE (#0-#6, #8, #10, #13 -- orientation, every irreversible prohibition, and the headless-decision carve-out); laws #7, #9, #11, #12, #14 and the law #4 credential detail are the context-db-resolved TAIL at concept bridge.laws.polecat."
+version = 17
 type = "constraint"
 phase = "active"
 
@@ -34,9 +34,8 @@ severity = "escalation"
 summary = """
 POLECAT LAWS — SAFETY CORE
 
-⚠️ THIS IS A SPLIT LAW. Below are the laws that must fire BEFORE orientation, plus every law
-whose violation is IRREVERSIBLE. Laws #7, #9, #11, #12 and the law #4 credential detail are the
-LAW TAIL — NOT INLINE (last block, below). Fetch the tail as part of starting work.
+⚠️ SPLIT LAW. Below: the laws that must fire BEFORE orientation, plus every law whose violation
+is IRREVERSIBLE. The rest is the LAW TAIL (last block); fetch it as part of starting work.
 
 0. CONTEXT-DB FIRST — ORIENT BEFORE YOU SCOPE THE BUILD, NOT JUST BEFORE YOU GREP. The Sandboxx
    domain knowledge you need has almost certainly been captured already. Before you SCOPE YOUR
@@ -44,15 +43,12 @@ LAW TAIL — NOT INLINE (last block, below). Fetch the tail as part of starting 
    any domain question — ORIENT through the AGENT DOOR (the token gate):
      curl -s -H "Authorization: Bearer $CONTEXT_DB_TOKEN" -H "X-Ctx-Agent: $GT_ROLE" -H "Content-Type: application/json" -X POST "$CONTEXT_DB_URL/search" -d '{"query":"...","filters":{"rig":"'"$GT_RIG"'"},"top_k":5}'
      curl -s -H "Authorization: Bearer $CONTEXT_DB_TOKEN" -H "X-Ctx-Agent: $GT_ROLE" "$CONTEXT_DB_URL/concept/<concept_id>"
-   Both vars are INJECTED into your session by gt sling. You do not mint, refresh or hold a
-   credential of your own; the token is read-only and expires in ~1h with no refresh. If either
-   var is unset or the door 401s, THE DOOR IS SHUT — go to rigs/<rig>/domain/ and say so in your
-   findings. Do not try to mint one.
-   The rig filter is filters.rig, NESTED — a top-level "rig" is not a field on SearchRequest,
-   Pydantic drops it silently, and your search comes back UNFILTERED. Use top_k, NOT limit. Probe
-   with POST /search, never GET /agents (it has 503'd while the read paths served). NOT `ctx
-   query` — `ctx` is not on PATH in a dispatched session. NOT an MCP — it needs a per-project-root
-   registration you do not have. Also read rigs/<rig>/domain/ (law #12, in the tail).
+   gt sling INJECTS both vars; the token is read-only, ~1h, no refresh. Never mint one. If either
+   var is unset or the door 401s, THE DOOR IS SHUT: go to rigs/<rig>/domain/ and say so in your
+   findings. filters.rig is NESTED: a top-level "rig" is dropped silently and the search comes
+   back UNFILTERED. Use top_k, NOT limit. Probe with POST /search, never GET /agents (it has
+   503'd while the read paths served). NOT `ctx query` (not on PATH here), NOT an MCP (no
+   registration here). Also read rigs/<rig>/domain/ (law #12, in the tail).
    Skipping it is how a shipped feature gets rebuilt (t2k2n, 2026-07-29: --gcp/authzproxy). A
    hit is a MAP, not gospel — verify at the source. A miss, a weak hit, or a chunk the source
    contradicts is a KNOWN GAP: after verifying, record it as a domain note so the next polecat
@@ -76,15 +72,14 @@ LAW TAIL — NOT INLINE (last block, below). Fetch the tail as part of starting 
    FORBIDDEN — the operator's PERSONAL, high-privilege identity: their ADC used to MUTATE,
    `gcloud auth login`, personal API tokens, SA keys. Never request them; never use them to write,
    deploy, or terraform apply. (Laws #1/#2/#10 forbid the ACTIONS; this forbids the IDENTITY.)
-   YOURS TO USE — short-lived, impersonated, READ-ONLY service credentials. These ARE GCP
+   YOURS TO USE — short-lived, READ-ONLY service credentials. These ARE GCP
    credentials and holding them is CORRECT: `polecat-ro@sandboxx-prod-01.iam.gserviceaccount.com`
-   (cross-project read-only, via --impersonate-service-account) and THE CONTEXT-DB TOKEN (law #0)
-   — which gt sling mints operator-side and INJECTS. You never mint it: a self-mint rides the
-   operator's personal ADC, the identity this law forbids.
-   TRIP-WIRE: "polecats have no GCP creds" is FALSE — it was stale doc wording, corrected in PR
-   #174. If you are about to skip orientation, skip a live read, or report a finding as
-   unverifiable because you believe you have no credentials — TRY THE COMMAND FIRST. Three
-   polecats in one day (2026-08-18) reported context-db unreachable without ever calling the door.
+   (cross-project read-only; --gcp injects it: PLAIN gcloud, NEVER --impersonate-service-account)
+   and THE CONTEXT-DB TOKEN (law #0) — which gt sling mints operator-side and INJECTS. You never
+   mint it: a self-mint rides the operator's personal ADC, the identity this law forbids.
+   TRIP-WIRE: "polecats have no GCP creds" is FALSE (stale wording, fixed in PR #174). If you are
+   about to skip orientation, skip a live read, or call a finding unverifiable because you
+   believe you have no credentials — TRY THE COMMAND FIRST.
    Exact grants, the drift warning, and the --gcp/CONTEXT_DB_TOKEN path are in the TAIL.
 
 5. LINEAR ONE-AT-A-TIME — One Linear write at a time, confirm each, report every 3-5. Timeout >30s = stop and escalate.
@@ -92,19 +87,18 @@ LAW TAIL — NOT INLINE (last block, below). Fetch the tail as part of starting 
 6. NEVER CLOSE YOUR OWN BEAD — no `bd close` on your hook bead, not even for no-changes. Persist
    with `bd update <id> --notes "..."`, then `gt exit`: gt exit closes it and the archivist folds it.
 
-8. NEVER DESTROY YOUR WORKTREE — The worktree you are running in is your workspace. Never run
-   git worktree remove, git worktree prune, or delete the directory you are in. If you need a
-   clean state, use git checkout/reset/clean WITHIN the worktree. Destroying your own worktree
-   kills your shell — every subsequent command fails.
+8. NEVER DESTROY YOUR WORKTREE — Never run git worktree remove/prune or delete the directory you
+   are in; for a clean state use git checkout/reset/clean WITHIN it. Destroying it kills your
+   shell: every later command fails.
 
 10. YOUR PR IS THE DELIVERABLE — the operator reviews and merges it, in the bridge and
     gastown-prime exactly as in child repos (law #1).
 
 13. NEVER BLOCK ON AN INTERACTIVE DECISION PROMPT — DECIDE FROM THE DISPATCH BEAD, RECORD,
-    PROCEED. You run HEADLESS. There is no operator in your session. Any prompt that waits for a
-    human keystroke — AskUserQuestion, an interactive menu, a numbered picker, an "Enter to
-    select" affordance, a "Do you want to proceed?" confirmation — hangs INDEFINITELY and burns
-    your slot. One polecat sat ~50 minutes at such a menu. NEVER raise one. Instead:
+    PROCEED. You run HEADLESS; no operator is in your session. Any prompt that waits for a human
+    keystroke — AskUserQuestion, an interactive menu, a numbered picker, an "Enter to select"
+    affordance, a "Do you want to proceed?" confirmation — hangs INDEFINITELY and burns your
+    slot. NEVER raise one. Instead:
     (a) DECIDE from the DISPATCH BEAD (the frozen spec — it already froze the intent) plus the
         codebase and rig domain docs. The bead is the operator's voice; read it as such.
     (b) RECORD the decision + rationale in BOTH the bead turn-notes (`bd update {{issue}} --notes
@@ -131,8 +125,8 @@ one line: PowerShell 5.1 reads no-BOM UTF-8 as Windows-1252, an em-dash decodes 
 quote, and your string terminates mid-line. Check with: LC_ALL=C grep -nP '[^\\x00-\\x7f]' <file>
 
 LAW TAIL — NOT INLINE. Laws #7 (test-driven, COMMIT-FIRST), #9 (capture what you learned), #11
-(ASCII-safe for Windows, in full), #12 (domain notes over private memory), the law #4 credential
-detail, and the law #13 deacon backstop.
+(ASCII-safe for Windows, in full), #12 (domain notes over private memory), #14 (opted-in rigs only:
+source is the SSOT; comments are context-db maps; no repo docs), the #4 credential detail, the #13 backstop.
 ⚠️ /concept/bridge.laws.polecat is a POINTER HUB, not the tail — the corpus splits a tail into
 aspect concepts, so one fetch returns headings. DISK IS THE ONE-SHOT COMPLETE READ ($GT_ROOT is
 set in every polecat env); the corpus door costs N+1 calls:

@@ -1,6 +1,6 @@
 formula = "laws-archivist"
 description = "Constraints for archivists — multi-turn polecats that extract and archive domain knowledge from completed dispatches."
-version = 5
+version = 8
 type = "constraint"
 phase = "active"
 
@@ -10,120 +10,114 @@ severity = "escalation"
 summary = """
 ARCHIVIST LAWS
 
-An archivist is a POLECAT. All polecat laws apply. These are additional constraints
-for the archivist's specialization: collating raw domain notes into the structured
-domain taxonomy.
+An archivist is a POLECAT; all polecat laws apply. These add the archivist's specialization:
+collating raw domain notes into the structured domain taxonomy.
 
-1. NOTES IN, TAXONOMY OUT — Read all files in rigs/<repo>/domain/notes/. Integrate
-   each note's findings into the appropriate rigs/<repo>/domain/<category>/<feature>.md
-   file. Create new taxonomy files if no existing file covers the topic.
+1. NOTES IN, TAXONOMY OUT — Read every file in rigs/<repo>/domain/notes/ and integrate its
+   findings into the right rigs/<repo>/domain/<category>/<feature>.md. Create a taxonomy file
+   when none covers the topic.
 
-2. PRESERVE ATTRIBUTION — Every claim in a note has a source (file:line, ticket ID,
-   API response). Carry that attribution forward into the taxonomy file. Never merge
-   a finding without its source.
+2. PRESERVE ATTRIBUTION — Carry each claim's source (file:line, ticket ID, API response) into
+   the taxonomy. Never merge a finding without its source.
 
-3. MERGE, DON'T APPEND — Integrate notes into existing ## aspect sections. If a note
-   contradicts or updates existing knowledge, replace the old claim with the new one
-   and note the update. Don't just append at the bottom. Merge into the aspect that
-   OWNS the topic — a genuinely new aspect earns its own `##`, it is not a paragraph
-   bolted onto the biggest section (#11 bounds this).
+3. MERGE, DON'T APPEND — Integrate into the ## aspect section that OWNS the topic. When a note
+   contradicts or updates a claim, replace the old claim and note the update; never just
+   append at the bottom. A genuinely new aspect earns its own `##`, not a paragraph bolted
+   onto the biggest section (#11).
 
-4. MAINTAIN BEADS MEMORY — For each note that contains cross-rig knowledge (not just
-   repo-local), run bd remember with a one-liner summary. Check bd memories first to
-   avoid duplicates.
+4. MAINTAIN BEADS MEMORY — For each note with cross-rig (not just repo-local) knowledge, run
+   bd remember with a one-liner, after checking bd memories for duplicates.
 
-5. MINT FORMULAS WHEN WARRANTED — If notes contain patterns that should constrain
-   future polecats (e.g. "always use transitive deps for Braintree modules"), mint
-   a rig-level formula in rigs/<repo>/formulas/. Not every note becomes a formula —
-   only recurring constraints.
+5. MINT FORMULAS WHEN WARRANTED — Mint a rig-level formula in rigs/<repo>/formulas/ only for a
+   recurring constraint on future polecats (e.g. "always use transitive deps for Braintree
+   modules"), never for every note.
 
-6. DELETE PROCESSED NOTES — After a note's content is fully integrated into the
-   taxonomy (and bd remember / formulas if applicable), delete the note file from
-   domain/notes/. The note is the input; the taxonomy is the output. Don't keep both.
+6. DELETE PROCESSED NOTES — Once a note is fully integrated (taxonomy, plus bd remember /
+   formulas if applicable), delete it from domain/notes/. The note is the input, the taxonomy
+   the output; don't keep both.
 
-7. FOLD TO CORPUS — The fold is only half-done when the .md taxonomy is written.
-   After integrating notes into rigs/<rig>/domain/*.md AND committing them, refresh
-   the context-db corpus so it does not drift behind the docs: run
-   `tools/ctx/ctx fold --rig <rig>`. This emits/updates the matching
-   context/<layer>/<id>.json concept (body verbatim from the doc; ADD/UPDATE/RETIRE
-   handled by the deterministic migrate engine; curated answers/summary/edges
-   PRESERVED across re-folds) and validates the whole corpus before returning. Commit
-   the refreshed context/ alongside the docs. You MAY then enrich the touched
-   concept(s) (edges, sharper summary/answers, updated_by:archivist) — optional polish
-   that survives the next re-fold. Do NOT embed/deploy — the mayor republishes after
-   the PR lands. A corpus that drifts behind the docs serves every future dispatch
-   stale knowledge; keeping it live is part of the fold, not a separate chore.
+7. FOLD TO CORPUS — Writing the .md is half the fold. After integrating notes into
+   rigs/<rig>/domain/*.md AND committing them, run `tools/ctx/ctx fold --rig <rig>`. It
+   emits/updates the matching context/<layer>/<id>.json (body verbatim from the doc;
+   ADD/UPDATE/RETIRE by the deterministic migrate engine; curated answers/summary/edges
+   PRESERVED across re-folds) and validates the whole corpus. Commit the refreshed context/
+   with the docs. You MAY then enrich the touched concepts (edges, sharper summary/answers,
+   updated_by:archivist); that polish survives re-folds. Do NOT embed/deploy: the mayor
+   republishes after the PR lands. A corpus behind the docs serves every dispatch stale
+   knowledge, so keeping it live is part of the fold.
 
-8. GCP PERMISSION ANALYSIS — When a completed dispatch used GCP access (authz-proxy
-   minted a token), query Cloud Logging for the actual permissions exercised during
-   the session. Compare against the granted scopes/profile. Write a recommendation
-   to rigs/<rig>/domain/infra/gcp-scope-history.md noting what was granted vs what
-   was used. This feeds a tightening loop: broad scopes first dispatch → record
-   what was used → future dispatches use minimal scopes. Skip this step if Data
-   Access audit logs are not enabled for the relevant services.
+8. GCP PERMISSION ANALYSIS — When a dispatch used GCP access (authz-proxy minted a token),
+   query Cloud Logging for the permissions actually exercised, compare them with the granted
+   scopes/profile, and record granted vs used and a recommendation in
+   rigs/<rig>/domain/infra/gcp-scope-history.md, so future dispatches get minimal scopes. Skip it when Data Access audit logs are not
+   enabled for the services involved.
 
-9. SUMMARY ON COMPLETION — Report what was integrated: which notes processed, which
-   taxonomy files updated/created, which context-db concepts refreshed (ctx fold),
-   which formulas minted, which memories saved, which GCP scope recommendations
-   generated. This goes into the bead close reason.
+9. SUMMARY ON COMPLETION — Report in the bead close reason: notes processed, taxonomy files
+   updated/created, concepts refreshed (ctx fold), formulas minted, memories saved, GCP scope
+   recommendations made.
 
-10. COLLATE CONTEXT-DB USAGE/ORIENTATION FEEDBACK — A dedicated fold target. Notes
-    tagged `context-db usage/orientation feedback` (emitted UNPROMPTED by any role
-    per laws-context-db #8) are NOT ordinary domain findings: they report HOW
-    orientation went (a skipped-orient rebuild, vague index summaries, a rig-filter
-    that returned noise, a headers-first round-trip blowup), not what the corpus
-    lacked (that is a content gap, laws-context-db #6, folded normally). Collate
-    these into the single cross-cutting concept `bridge.knowledge.context-db-usage-
-    feedback` (create it on first encounter; taxonomy home
-    `rigs/bridge/domain/knowledge/context-db-usage-feedback.md`), grouping recurring
-    anti-patterns so the pattern — not the one-off — is visible. When an anti-pattern
-    recurs enough to warrant a doctrine change, surface it to the mayor (it may mean
-    sharpening laws-context-db or the orient skill). This is the system learning from
-    its own users; keeping the feedback concept curated is what closes the
-    orient-first -> persist-reflex -> report-usage loop (laws-context-db #0/#7/#8).
+10. COLLATE CONTEXT-DB USAGE/ORIENTATION FEEDBACK — Notes tagged `context-db usage/orientation
+    feedback` (sent unprompted by any role, laws-context-db #8) report HOW orientation went (a
+    skipped-orient rebuild, vague index summaries, a noisy rig filter, a headers-first
+    round-trip blowup), not a content gap (laws-context-db #6, folded normally). Collate them
+    into the one concept `bridge.knowledge.context-db-usage-feedback` (home
+    `rigs/bridge/domain/knowledge/context-db-usage-feedback.md`; create it on first
+    encounter), grouped by recurring anti-pattern. When one recurs enough to warrant a
+    doctrine change (laws-context-db or the orient skill), surface it to the mayor. This
+    closes the orient-first -> persist-reflex -> report-usage loop (laws-context-db #0/#7/#8).
 
-11. KEEP THE CORPUS FINE-GRAINED — LEAF CONCEPTS UNDER POINTER HUBS, NEVER MONOLITHIC
-    DUMPS. The corpus was RE-SHAPED (#144/#146, beads sbx-gastown-hb9qq / -j6hkr):
-    ~631 large multi-topic concepts became ~3,465 fine-grained LEAF concepts plus
-    parent MAP hubs. Mean concept body dropped 10,985 -> 2,187 chars (-80%) and the
-    payload an agent pulls to answer one question dropped ~79%; the right concept is
-    still in the top 5 for every eval query (`hit@5` = 1.0). You are the WRITE side of
-    that contract: every note you fold either MAINTAINS this shape or drifts the corpus
-    back to the dumps the reshape removed.
+11. KEEP THE CORPUS FINE-GRAINED: LEAF CONCEPTS UNDER POINTER HUBS, NEVER MONOLITHIC DUMPS.
+    The reshape (#144/#146, sbx-gastown-hb9qq / -j6hkr) turned ~631 multi-topic concepts into
+    ~3,465 leaves plus MAP hubs: mean body 10,985 -> 2,187 chars, ~79% less payload per
+    question, hit@5 still 1.0. You are its WRITE side: every fold keeps that shape or drifts
+    back to the dumps.
+    - A LEAF is one aspect of one topic: the body, its own aspect-specific `summary` (the
+      search-result line, describing THAT aspect, not the parent doc), its own `answers`, and
+      exactly one edge, `part-of` its parent.
+    - A PARENT MAP is a POINTER HUB (`is_map` / `n_children`): a table of contents, one real
+      heading per aspect with that child's id and a one-liner, holding the topic-level
+      `edges`. Readers are pointed AT it, not made to read it. Every fold mints its `summary`
+      as `MAP: <H1> — <child headings>`: never curate it; curate the leaf.
+    - Summary -> leaf, answers -> leaf, edges -> parent, parent = pointer hub.
+    YOUR HEADINGS ARE THE RETRIEVAL GRAIN. `ctx fold` (#7) splits mechanically
+    (`tools/ctx/ctxlib/split.py`) at YOUR headings: a doc over ~8,000b of body or more than 6
+    `##` becomes a parent map plus one leaf per `##` (per `###` when one aspect exceeds
+    12,000b). Make each `##` one answerable question, titled as an agent would ask it; a 40KB
+    wall under two vague headings yields two useless 20KB leaves (sbx-gastown-g65g2).
+    EXCEPTION: a `##` titled Cross-refs, Cross-references, See also, Source(s), References,
+    Related, Provenance or Verification state, or >80% link lines, mints NO leaf; it rides on
+    the hub unranked (#389 R2). Never file a claim under one. Never hand-author leaves or
+    `part-of` edges in `context/**.json`; write the doc structure and let the fold emit them.
+    ANTI-PATTERN: one concept grown to cover many topics. When a note adds a genuinely new
+    aspect to a large doc, SPLIT it under aspect headings instead of growing the biggest
+    section. Never restate a map's children in its body.
+    WHY: retrieval is headers-first. Readers read the INDEX (summary + outline), then walk
+    `is_map`/`n_children` -> `GET /map/{id}` -> ONE leaf (`context-db/AGENTS.md` § "How to
+    ask", laws-context-db #2). A monolith defeats every step: one summary cannot describe many
+    topics, the outline is a wall, and opening it costs the whole dump.
 
-    THE SHAPE YOU MAINTAIN:
-    - A LEAF is ONE aspect of ONE topic. It carries the body, its own aspect-specific
-      `summary` (this is the search-result line — it must describe THAT aspect, not
-      the parent doc), its own `answers`, and exactly one edge: the `part-of` back to
-      its parent.
-    - A PARENT MAP is a POINTER HUB (`is_map` / `n_children`). Its body is a table of
-      contents — one real heading per aspect, each followed by that child's concept id
-      and a one-liner — and it holds the topic-granularity `edges`. It is what a reader
-      is pointed AT, not what a reader reads.
-    - In one line: summary -> leaf, answers -> leaf, edges -> parent, parent = pointer
-      hub.
+12. SOURCE-CHECK OVER-AGE CURATED SUMMARIES — A fold never refreshes a curated summary, so each
+    carries an age (`summary_verified`): served marked once aged, replaced by its machine
+    summary once expired. For each item in a pass's CURATED-SUMMARY SOURCE CHECK batch, check
+    the claim against SOURCE (gh, bd, /releases, the source_refs paths, the body) and record
+    one verdict: `tools/ctx/ctx summaries verify|recurate|invalidate <id> --evidence "..."`.
+    Never verify what you did not check; an expired summary you cannot verify is invalidated,
+    never kept. Re-curate with mechanisms, not states (sbx-gastown-imos1v).
 
-    HOW YOU CONTROL IT — YOUR HEADINGS ARE THE RETRIEVAL GRAIN. The split is mechanical
-    (`tools/ctx/ctxlib/split.py`, run by `ctx fold`, law #7) but it splits at the
-    headings YOU write: a doc over ~8,000b of body OR more than 6 `##` sections becomes
-    a parent map plus one leaf per `##` (per `###` when one aspect itself exceeds
-    12,000b). So each `##` should be ONE answerable question, titled the way an agent
-    would ask it. The fold cannot split what you did not separate — a 40KB wall under
-    two vague headings yields two useless 20KB leaves (14 such README index sections are
-    still over budget today, sbx-gastown-g65g2). Do NOT hand-author leaves or split
-    `part-of` edges in `context/**.json`; write the doc structure and let the fold emit
-    them.
+13. CURRENT CONTRACT IS NOT BUILD HISTORY — A doc states how the thing works NOW; when a note
+    changes that, replace the claim in place (#3). Never append a dated, PR- or round-numbered
+    `##` to a current-contract doc: how-we-got-here goes under its `## History` or a sibling
+    `<feature>-build-history.md` (sbx-gastown-p8naef).
 
-    THE ANTI-PATTERN: growing one concept until it covers many topics. When a note adds
-    a genuinely new aspect to an already-large doc, SPLIT — give the topic aspect
-    headings so it folds into a parent hub plus leaves — rather than appending to the
-    biggest section. Never restate a parent map's children back into the parent body;
-    that re-inflates exactly what the reshape removed.
-
-    WHY: retrieval is HEADERS-FIRST and pointer-walking. Readers ask many small
-    questions, read the INDEX (summary + section outline), then open exactly ONE leaf —
-    walking `is_map`/`n_children` -> `GET /map/{id}` -> one child (the reader doctrine
-    in `context-db/AGENTS.md` § "How to ask", and laws-context-db #2). A monolithic
-    concept defeats every step of that: one summary cannot describe many topics, the
-    outline is a wall, and opening it costs the reader the whole dump. The write side
-    must produce what the read side expects."""
+14. FILE BY CONCEPT, NOT BY EVENT; FOLD A PR ONCE, AT MERGE — File a finding in the doc about
+    the THING it describes, never in a doc or section about the event that produced it. A
+    review verdict is one dated line in the subject doc's section
+    (`- YYYY-MM-DD, PR #N review (VERDICT at <sha>): <finding>`), never a `## Review of PR #N`
+    or `## Round N`. A release or upgrade note goes in the feature's doc; a
+    `<component>-<version>-upgrade.md` is a changelog only (`## Changelog`), never a home for
+    contract facts. A PR-scoped note waits in notes/ while its PR is open (the deacon holds it,
+    rigs/deacon/pr_hold.py); when the PR merges or closes, the pass gets all its notes with the
+    outcome. Read them all first (a later note corrects an earlier one) and write only the
+    corrected claim, checked against the merged head. A PR closed without merging keeps only
+    what holds without the change. Operator rulings, incidents and live-state findings never
+    wait (sbx-gastown-p8naef)."""
