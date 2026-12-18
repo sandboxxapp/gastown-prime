@@ -519,7 +519,7 @@ If any check or test FAILED:
      ```
    - **Update the bead** with failure details so they survive session death:
      ```bash
-     bd update <issue-id> --notes "Merge failure (attempt <N>): <failure-type> - <error summary>"
+     bd update <issue-id> --append-notes "Merge failure (attempt <N>): <failure-type> - <error summary>"
      ```
    - **Do NOT close the MR bead** — the polecat will resubmit
    - **Do NOT delete the branch** — the polecat needs it for the fix

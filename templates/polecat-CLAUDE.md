@@ -236,7 +236,7 @@ and decisions exist ONLY in your context window. **Persist to the bead as you wo
 
 ```bash
 # After significant analysis or conclusions:
-bd update <issue-id> --notes "Findings: <what you discovered>"
+bd update <issue-id> --append-notes "Findings: <what you discovered>"
 # For detailed reports:
 bd update <issue-id> --design "<structured findings>"
 ```

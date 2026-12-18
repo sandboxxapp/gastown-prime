@@ -220,6 +220,6 @@ func skipMountainIssue(bd *BdCli, workDir, issueID string, failureCount int) err
 	return bd.Run(workDir, "update", issueID,
 		"--status=blocked",
 		"--add-label", "mountain:skipped",
-		"--notes", fmt.Sprintf("Skipped by Mountain-Eater after %d polecat failures", failureCount),
+		"--append-notes", fmt.Sprintf("Skipped by Mountain-Eater after %d polecat failures", failureCount),
 	)
 }

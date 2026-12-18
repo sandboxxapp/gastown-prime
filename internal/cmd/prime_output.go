@@ -321,7 +321,7 @@ func outputPolecatContext(ctx RoleContext) {
 	fmt.Println("## Key Commands")
 	fmt.Println("- `" + cli.Name() + " mail inbox` - Check your inbox for work assignments")
 	fmt.Println("- `bd show <issue>` - View your assigned issue")
-	fmt.Println("- `bd update <issue> --notes \"...\"` - Persist findings")
+	fmt.Println("- `bd update <issue> --append-notes \"...\"` - Persist findings (appends; `--notes` would replace the field)")
 	fmt.Println("- `" + cli.Name() + " exit` - Push, close your bead, and exit (after your PR is open)")
 	fmt.Println()
 	fmt.Println("## Hookable Mail")

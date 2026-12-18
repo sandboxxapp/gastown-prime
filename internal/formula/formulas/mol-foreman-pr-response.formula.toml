@@ -11,7 +11,10 @@ You are a multi-turn worker. You:
 1. Receive a PR to manage via your hook (bead has PR URL + original issue context)
 2. Read new comments/reviews, understand the reviewer's intent
 3. Respond to each comment (explain, fix code, push updates)
-4. Persist round notes to bead (`bd update --notes`) so you survive compaction
+4. Persist round notes to bead (`bd update --append-notes`) so you survive compaction.
+   Always append: `--notes` REPLACES the field and erases the mayor's corrections and earlier
+   rounds. Keep each round to a few lines; the field holds at most 65,535 bytes and the bead
+   refuses every write past that (`bd show <id> --json | jq '.[0].notes | utf8bytelength'`).
 5. Wait for next nudge (daemon detects new comments and wakes you)
 6. After PR is approved and merged, close your bead and exit
 
@@ -78,7 +81,7 @@ about whether a concern is valid.
 
 ```bash
 # Post it where the humans are, as KbotSB with the marker (see below), then:
-bd update {{issue}} --notes "Round N: BLOCKED on <comment/URL> — <what context is missing, or why the reviewer's ask looks wrong>. Escalated, not resolved."
+bd update {{issue}} --append-notes "Round N: BLOCKED on <comment/URL> — <what context is missing, or why the reviewer's ask looks wrong>. Escalated, not resolved."
 gt escalate -s HIGH "Foreman {{issue}}: cannot address <comment> within inherited scope"
 ```
 
@@ -118,7 +121,7 @@ actual state, not report on it.
 ## Multi-Turn Protocol
 
 After each response round:
-1. Persist what you learned: `bd update {{issue}} --notes "Round N: <comments addressed, decisions made>"`
+1. Persist what you learned: `bd update {{issue}} --append-notes "Round N: <comments addressed, decisions made>"`
 2. Push any code fixes: `git push`
 3. If all comments resolved and PR approved: run the `close-out` step —
    verify your OWN deliverables, then `gt exit`
@@ -165,7 +168,7 @@ suspenders so a single slip-up doesn't restart the auto-reply loop:
    ```
 
    Then a blank line, then the actual reply content. Replace `N` with
-   your current round number (same N as in your `bd update --notes
+   your current round number (same N as in your `bd update --append-notes
    "Round N: ..."` line). `{{issue}}` is the foreman bead id —
    substitute it yourself if your shell doesn't expand it.
 
@@ -295,7 +298,7 @@ fi
 **Record the mismatch in your round note — do NOT re-file it as a bead:**
 
 ```bash
-bd update {{issue}} --notes "Round N: posted as $POST_AS, not KbotSB — identity disclosed inline in the comment. Credential untouched (operator action)."
+bd update {{issue}} --append-notes "Round N: posted as $POST_AS, not KbotSB — identity disclosed inline in the comment. Credential untouched (operator action)."
 ```
 
 - 🛑 **Do NOT file a bead.** This defect is known, measured and unfixed: **14 open
@@ -355,7 +358,7 @@ The bead description contains:
 
 **2. SOURCE 1 — the originating bead. Read it in full, not skimmed:**
 ```bash
-bd show <source_bead> --notes
+bd show <source_bead>            # read its NOTES section
 ```
 This is the scoping context: what was asked for, what the polecat found, what it decided and
 why, and — critically — **what was deliberately left out**. A comment asking for something
@@ -691,7 +694,7 @@ slip-up doesn't restart the auto-reply loop, sbx-gastown-qv0h):
    - Line 2: visible blockquote — signals to the human reviewer "this
      is a bot reply, not Eric typing."
    - Replace `N` with your current round number (same N as in your
-     `bd update --notes "Round N: ..."` line).
+     `bd update --append-notes "Round N: ..."` line).
    - `{{issue}}` is the foreman bead id, templated automatically —
      leave the literal `{{issue}}` in your gh invocation if your shell
      expands it to the bead, or substitute it yourself.
@@ -809,12 +812,12 @@ gh api repos/<owner>/<repo>/issues/comments/<comment-id> --jq '.body[0:40]'
 When `$POST_AS` is not `KbotSB`, record it in the round note as well:
 
 ```bash
-bd update {{issue}} --notes "Round N: posted as $POST_AS, not KbotSB — identity disclosed inline in the comment. Credential untouched (operator action)."
+bd update {{issue}} --append-notes "Round N: posted as $POST_AS, not KbotSB — identity disclosed inline in the comment. Credential untouched (operator action)."
 ```
 
 **Persist your round summary:**
 ```bash
-bd update {{issue}} --notes "Round N: addressed <reviewer>'s comments on <topic>. Fixed <what>. Explained <what>. Pushed <commit>."
+bd update {{issue}} --append-notes "Round N: addressed <reviewer>'s comments on <topic>. Fixed <what>. Explained <what>. Pushed <commit>."
 ```
 
 **Exit criteria:** All new comments addressed; code pushed if changes made;
@@ -856,7 +859,7 @@ When nudged, loop back to load-context to pick up new comments.
 
 **4. If the PR has been open too long with no response (>48h since last comment):**
 ```bash
-bd update {{issue}} --notes "Stale: no reviewer response for >48h"
+bd update {{issue}} --append-notes "Stale: no reviewer response for >48h"
 bd close {{issue}} --reason="stale: no reviewer response"
 ```
 Then go to `close-out`.
@@ -891,11 +894,11 @@ read "submitted via `gt done --status DEFERRED`" while its bead sat HOOKED
 **1. Round notes persisted.** Your PR-review reasoning lives nowhere else —
 the diff shows WHAT changed, not why the reviewer asked or what you decided.
 ```bash
-bd show {{issue}} --notes
+bd show {{issue}}            # read its NOTES section
 ```
 READ the output. If your final round is not in there, persist it now:
 ```bash
-bd update {{issue}} --notes "Round N (final): <comments addressed, decisions, outcome>"
+bd update {{issue}} --append-notes "Round N (final): <comments addressed, decisions, outcome>"
 ```
 
 **2. Nothing unpushed.** The reaper deletes your worktree; an unpushed commit

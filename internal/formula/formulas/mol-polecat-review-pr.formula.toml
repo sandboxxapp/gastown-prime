@@ -577,7 +577,7 @@ Independently of the PR post, always record the verdict on {{issue}} so it survi
 even if the PR post fails:
 
 ```bash
-bd update {{issue}} --notes "Review posted to PR {{pr_url}}. Verdict: <APPROVE|REQUEST_CHANGES|NEEDS_DISCUSSION>. Followups: <bead ids, or none>. Identity: <ME login>. Posted as: <formal review|comment>."
+bd update {{issue}} --append-notes "Review posted to PR {{pr_url}}. Verdict: <APPROVE|REQUEST_CHANGES|NEEDS_DISCUSSION>. Followups: <bead ids, or none>. Identity: <ME login>. Posted as: <formal review|comment>."
 ```
 
 **Exit criteria:** The full review CONTENT is on the PR exactly ONCE — as a formal
@@ -617,7 +617,7 @@ bd create --type=task --title="Improvement: <description>" \
 
 **3. Update the tracking issue:**
 ```bash
-bd update {{issue}} --notes "Review complete. Verdict: <APPROVE|REQUEST_CHANGES|NEEDS_DISCUSSION>
+bd update {{issue}} --append-notes "Review complete. Verdict: <APPROVE|REQUEST_CHANGES|NEEDS_DISCUSSION>
 Followups filed: <every bead ID, from make-decision AND this step — or none>"
 ```
 
@@ -663,11 +663,11 @@ self-report is not evidence. Actual state is.**
 verdict post says WHAT you decided; the bead is where WHY survives for the
 next scout.
 ```bash
-bd show {{issue}} --notes
+bd show {{issue}}            # read its NOTES section
 ```
 READ the output. If your findings are not in there, persist them now:
 ```bash
-bd update {{issue}} --notes "Review complete. Verdict: <APPROVE|REQUEST_CHANGES|NEEDS_DISCUSSION>. Followups: <bead ids, or none>. <what you found and why it mattered>"
+bd update {{issue}} --append-notes "Review complete. Verdict: <APPROVE|REQUEST_CHANGES|NEEDS_DISCUSSION>. Followups: <bead ids, or none>. <what you found and why it mattered>"
 ```
 
 **2. Nothing unpushed.** `gt exit` pushes, but check first — the reaper deletes
@@ -699,7 +699,7 @@ domain knowledge from your findings. An open bead is not an unfinished job.
 
 You are NOT involved in any of that. You're gone. Done means gone.
 
-**Exit criteria:** findings verified present in `bd show {{issue}} --notes`,
+**Exit criteria:** findings verified present in the NOTES section of `bd show {{issue}}`,
 `git log @{u}..HEAD` empty, `gt exit` run.
 
 When this step is complete, output the marker. (`STEP_COMPLETE` feeds the Go daemon's

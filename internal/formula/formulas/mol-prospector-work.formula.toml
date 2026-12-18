@@ -79,7 +79,7 @@ a. WHEN TO WRITE — After any meaningful action:
      - Backtrack (discarded a hypothesis — include WHY)
 
    ```bash
-   bd update {{issue}} --notes "turn N: <one-line summary>. <why, if non-obvious>."
+   bd update {{issue}} --append-notes "turn N: <one-line summary>. <why, if non-obvious>."
    ```
 
 b. WHEN NOT TO WRITE — Skip for pure navigation (ls/grep/glob). One note per
@@ -90,7 +90,12 @@ c. FORMAT — `turn N:` prefix, one line. Cite file:line or commit sha; never
 
 d. DISTINCT GRAIN — Turn notes go on the bead (playback grain). `gt exit
    --notes` writes findings to `rigs/<rig>/domain/notes/` (findings grain).
-   Both required."""
+   Both required.
+
+e. APPEND, NEVER REPLACE — Always `bd update {{issue}} --append-notes`; `--notes` REPLACES the
+   field and erases other agents' writes. The field holds at most 65,535 bytes and the bead
+   refuses every write past that, so keep notes to one line each and put long material in a
+   domain note with a one-line pointer on the bead."""
 formula = "mol-prospector-work"
 type = "workflow"
 version = 2
@@ -177,7 +182,7 @@ gt mail inbox
 
 **8. Persist your landscape read:**
 ```bash
-bd update {{issue}} --notes "turn N: landscape read complete. Existing docs: <list>. Notes to integrate: <list>. Closed beads touching area: <ids>."
+bd update {{issue}} --append-notes "turn N: landscape read complete. Existing docs: <list>. Notes to integrate: <list>. Closed beads touching area: <ids>."
 ```
 
 **Exit criteria:** You know which file(s) you will author, what existing
@@ -273,7 +278,7 @@ git commit -m "scaffold(prospector): {{rig}}/<category>/<feature> ({{issue}})"
 
 **6. Turn note:**
 ```bash
-bd update {{issue}} --notes "turn N: scaffold written at rigs/{{rig}}/domain/<target_file> with staleness marker <sha>."
+bd update {{issue}} --append-notes "turn N: scaffold written at rigs/{{rig}}/domain/<target_file> with staleness marker <sha>."
 ```
 
 **Exit criteria:** Target file exists in git with the seven standard
@@ -320,7 +325,7 @@ depth, not breadth (laws-prospector § 1).
 
 **Persist progress to the bead periodically (CRITICAL — session can die):**
 ```bash
-bd update {{issue}} --notes "turn N: read <subsystem>. Found: <N entities>, <N flows>, <N hooks>. Next: <subsystem>."
+bd update {{issue}} --append-notes "turn N: read <subsystem>. Found: <N entities>, <N flows>, <N hooks>. Next: <subsystem>."
 ```
 For structured scratch, use `--design`:
 ```bash
@@ -402,7 +407,7 @@ git commit -m "docs({{rig}}): consolidate <category>/<feature> into rigs/{{rig}}
 
 **7. Turn note:**
 ```bash
-bd update {{issue}} --notes "turn N: integration complete. Populated <target_file>. Superseded: <list>. Open questions: <count>."
+bd update {{issue}} --append-notes "turn N: integration complete. Populated <target_file>. Superseded: <list>. Open questions: <count>."
 ```
 
 **Exit criteria:** Target file populated end-to-end (every section has real

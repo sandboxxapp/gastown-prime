@@ -68,9 +68,9 @@ Mechanism + profile config: `rigs/gastown-prime/domain/secrets-injection.md` (gt
 | Situation | Action |
 |-----------|--------|
 | Build fails | Fix it. Do not proceed if it won't compile. |
-| Blocked on external | `bd update <id> --notes "blocked: <details>"`, run gt exit (it closes the bead) |
+| Blocked on external | `bd update <id> --append-notes "blocked: <details>"`, run gt exit (it closes the bead) |
 | Context filling | Commit work, push branch, persist notes, run gt exit |
-| Unsure what to do | `bd update <id> --notes "unclear: <details>"`, run gt exit |
+| Unsure what to do | `bd update <id> --append-notes "unclear: <details>"`, run gt exit |
 
 ## Turn-Note Discipline
 
@@ -85,7 +85,7 @@ a. WHEN TO WRITE — Write a turn note after any meaningful action:
      - Backtrack (discarded a prior path — include WHY it was discarded)
      - Handoff (mail sent to mayor or other agent, awaiting ACK)
    ```bash
-   bd update {{issue}} --notes "turn N: <one-line summary>. <why, if non-obvious>."
+   bd update {{issue}} --append-notes "turn N: <one-line summary>. <why, if non-obvious>."
    ```
 
 b. WHEN NOT TO WRITE — Skip a turn note for:
@@ -107,7 +107,16 @@ d. WHAT TO KEEP OUT — No large diffs, no command output dumps, no stack traces
 
 e. DISTINCT GRAIN FROM gt EXIT NOTES — Turn notes go on the bead (playback grain).
    `gt exit --notes` writes a findings note to `rigs/<rig>/domain/notes/` for the
-   archivist (findings grain). Both are required; neither replaces the other."""
+   archivist (findings grain). Both are required; neither replaces the other.
+
+f. APPEND, NEVER REPLACE — Always `bd update {{issue}} --append-notes`. `--notes` REPLACES the
+   whole field and silently erases what the mayor, the deacon and earlier turns wrote there
+   (sbx-gastown-prux69). The field holds at most 65,535 bytes; past that every write to the bead
+   fails with `Error 1406: Data too long for column 'notes'`, gt exit's own append included. Keep
+   each note to a line or two. Check the size with
+   `bd show {{issue}} --json | jq '.[0].notes | utf8bytelength'`; above ~50,000 bytes, append no
+   more detail: write it to `rigs/<rig>/domain/notes/<bead>-<topic>.md` and append a one-line
+   pointer to that file."""
 formula = "mol-polecat-work"
 version = 16
 
@@ -203,8 +212,7 @@ a licence to skip orientation and go straight to source.
 
 If blocked or unclear, note findings on bead and close with reason immediately:
 ```bash
-bd update {{issue}} --notes -s "HELP: Unclear requirements" -m "Issue: {{issue}}
-Question: <what you need clarified>"
+bd update {{issue}} --append-notes "HELP: unclear requirements. Question: <what you need clarified>"
 ```
 
 **Exit criteria:** You understand the work and can begin implementation.
@@ -354,7 +362,7 @@ survive in git, but analysis, findings, and decisions exist only in your context
 window. Persist them to the bead so they survive session death:
 ```bash
 # After completing significant analysis or reaching conclusions:
-bd update {{issue}} --notes "Findings so far: <what you discovered>"
+bd update {{issue}} --append-notes "Findings so far: <what you discovered>"
 # For detailed reports, use --design:
 bd update {{issue}} --design "<structured findings>"
 ```
@@ -363,7 +371,7 @@ persisting and closing, the findings survive. If you close first, they're lost.
 
 **For report-only tasks** (audits, reviews, research): your findings ARE the
 deliverable. There are no code changes to commit. You MUST persist all findings
-to the bead via --notes or --design. Without this, your entire work product is
+to the bead via --append-notes or --design. Without this, your entire work product is
 lost when the session ends.
 
 **Commit frequently (for code tasks):**
@@ -387,15 +395,12 @@ Do NOT fix unrelated issues in this branch.
 **If stuck:**
 Don't spin for more than 15 minutes. Mail Witness:
 ```bash
-bd update {{issue}} --notes -s "HELP: Stuck on implementation" -m "Issue: {{issue}}
-Trying to: <what you're attempting>
-Problem: <what's blocking you>
-Tried: <what you've attempted>"
+bd update {{issue}} --append-notes "HELP: stuck on implementation. Trying to: <what you're attempting>. Problem: <what's blocking you>. Tried: <what you've attempted>."
 ```
 
 **Exit criteria (HARD GATE):** Implementation complete AND code committed to git.
 - Code tasks: `git status` shows clean working tree, `git log origin/{{base_branch}}..HEAD` shows at least 1 commit
-- Report tasks: all findings persisted to bead via --notes or --design
+- Report tasks: all findings persisted to bead via --append-notes or --design
 Do NOT proceed to the next step with uncommitted changes.
 
 When this step is complete, output the marker:
@@ -437,7 +442,7 @@ This MUST show at least 1 commit. If it shows NOTHING:
 - You have NOT completed your implementation. Do NOT close this step.
 - Go back to the implement step and do the work.
 - If the task genuinely requires no code changes (already fixed upstream, etc.),
-  persist `bd update {{issue}} --notes "no-changes: <explanation>"` and run `gt exit`.
+  persist `bd update {{issue}} --append-notes "no-changes: <explanation>"` and run `gt exit`.
   Do NOT `bd close` it yourself (laws-polecat #6) — `gt exit` closes it.
 - Do NOT proceed to review or build with zero commits.
 
@@ -652,7 +657,7 @@ This MUST show at least 1 commit. If it shows nothing, you have no work to submi
 
 **For report-only tasks (no commits — audits, reviews, research):**
 ```bash
-bd update {{issue}} --notes "Report complete: findings persisted to bead notes/design"
+bd update {{issue}} --append-notes "Report complete: findings persisted to bead notes/design"
 gt exit
 ```
 

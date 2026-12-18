@@ -363,7 +363,7 @@ Include VALIDATION_OK in the output if all critical checks pass.
 
 **2. Add results to bead notes:**
 ```bash
-bd update <bead-id> --notes "Validation complete. All checks passed."
+bd update <bead-id> --append-notes "Validation complete. All checks passed."
 ```
 
 **3. Complete the bead:**

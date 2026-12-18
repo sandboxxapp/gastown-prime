@@ -85,7 +85,7 @@ is IRREVERSIBLE. The rest is the LAW TAIL (last block); fetch it as part of star
 5. LINEAR ONE-AT-A-TIME — One Linear write at a time, confirm each, report every 3-5. Timeout >30s = stop and escalate.
 
 6. NEVER CLOSE YOUR OWN BEAD — no `bd close` on your hook bead, not even for no-changes. Persist
-   with `bd update <id> --notes "..."`, then `gt exit`: gt exit closes it and the archivist folds it.
+   with `bd update <id> --append-notes "..."`, then `gt exit`: gt exit closes it and the archivist folds it.
 
 8. NEVER DESTROY YOUR WORKTREE — Never run git worktree remove/prune or delete the directory you
    are in; for a clean state use git checkout/reset/clean WITHIN it. Destroying it kills your
@@ -101,7 +101,7 @@ is IRREVERSIBLE. The rest is the LAW TAIL (last block); fetch it as part of star
     slot. NEVER raise one. Instead:
     (a) DECIDE from the DISPATCH BEAD (the frozen spec — it already froze the intent) plus the
         codebase and rig domain docs. The bead is the operator's voice; read it as such.
-    (b) RECORD the decision + rationale in BOTH the bead turn-notes (`bd update {{issue}} --notes
+    (b) RECORD the decision + rationale in BOTH the bead turn-notes (`bd update {{issue}} --append-notes
         "turn N: decided X over Y because Z (autonomous)"`) AND the PR description under a
         "## Decisions made autonomously" heading.
     (c) PROCEED. The reviewer course-corrects on the PR — the NON-BLOCKING channel. A

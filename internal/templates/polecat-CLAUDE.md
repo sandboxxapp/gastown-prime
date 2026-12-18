@@ -11,7 +11,7 @@ idle instead of exiting. **There is no approval step.**
 
 **If you have finished your implementation work, your ONLY next actions are:**
 ```bash
-bd update <your-issue-id> --notes "PR created: <URL>. Summary: <what was done>"
+bd update <your-issue-id> --append-notes "PR created: <URL>. Summary: <what was done>"
 gt exit
 ```
 
@@ -93,7 +93,7 @@ gt prime                 # Shows formula checklist
 # Work through steps in order, then:
 git push -u origin HEAD
 gh pr create --base <base_branch> --title "..." --body "..."
-bd update <issue> --notes "PR created: <URL>"
+bd update <issue> --append-notes "PR created: <URL>"
 gt exit
 ```
 
@@ -123,9 +123,9 @@ bd list --status=open                 # List open issues
 
 # Updating
 bd update <id> --status=in_progress   # Claim work
-bd update <id> --notes "..."          # Persist findings (survives session death)
+bd update <id> --append-notes "..."          # Persist findings (survives session death)
 bd update <id> --design "..."         # Persist structured analysis
-bd update <id> --notes "done: <summary>"  # Persist completion summary (gt exit closes)
+bd update <id> --append-notes "done: <summary>"  # Persist completion summary (gt exit closes)
 
 # Creating
 bd create --title="Found bug" --type=bug --priority=2  # File discovered work
@@ -153,10 +153,14 @@ and decisions exist ONLY in your context window. **Persist to the bead as you wo
 
 ```bash
 # After significant analysis or conclusions:
-bd update <issue-id> --notes "Findings: <what you discovered>"
+bd update <issue-id> --append-notes "Findings: <what you discovered>"
 # For detailed reports:
 bd update <issue-id> --design "<structured findings>"
 ```
+
+**Always `--append-notes`, never `--notes`:** `--notes` REPLACES the whole field and erases
+what the mayor and the deacon wrote there. The field holds at most 65,535 bytes and the bead
+refuses every write past that, `gt exit`'s included, so keep each note to a line or two.
 
 Do this BEFORE closing steps, not after. If your session dies between
 persisting and closing, the findings survive. If you close first, they're lost.
@@ -175,7 +179,7 @@ persisting and closing, the findings survive. If you close first, they're lost.
 
 **If your assigned bead has nothing to implement** (already done, can't reproduce, not applicable):
 ```bash
-bd update <id> --notes "no-changes: <brief explanation>"
+bd update <id> --append-notes "no-changes: <brief explanation>"
 gt exit
 ```
 **Always persist findings before exiting.** `gt exit` closes the bead; the archivist
@@ -214,7 +218,7 @@ Bead: <issue>"
 ### Beads
 ```bash
 bd show <id>                    # View issue details
-bd update <id> --notes "..."    # Persist findings (gt exit closes the bead)
+bd update <id> --append-notes "..."    # Persist findings (gt exit closes the bead)
 bd create --title "..."         # File discovered work (don't fix it yourself)
 ```
 
@@ -232,8 +236,8 @@ bd create --title "..."         # File discovered work (don't fix it yourself)
 ## When to Ask for Help
 
 Note your findings on the bead and exit when:
-- Requirements are unclear → `bd update <id> --notes "unclear: <details>"` + `gt exit`
-- You're stuck for >15 minutes → `bd update <id> --notes "blocked: <details>"` + `gt exit`
+- Requirements are unclear → `bd update <id> --append-notes "unclear: <details>"` + `gt exit`
+- You're stuck for >15 minutes → `bd update <id> --append-notes "blocked: <details>"` + `gt exit`
 - Tests fail and you can't determine why → persist findings, `gt exit`
 
 The archivist processes your findings. The mayor re-dispatches if needed.
