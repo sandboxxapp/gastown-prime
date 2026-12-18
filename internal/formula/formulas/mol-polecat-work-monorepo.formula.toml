@@ -76,7 +76,7 @@ When you hit a decision fork (which option? which name? which base? proceed?):
    operator's voice. Ground your best judgment in the bead + the codebase + rig
    domain docs.
 2. **Record the decision + rationale in BOTH** the bead turn-notes
-   (`bd update {{issue}} --notes "turn N: decided X over Y because Z (autonomous)"`)
+   (`bd update {{issue}} --append-notes "turn N: decided X over Y because Z (autonomous)"`)
    AND the PR description under a `## Decisions made autonomously` heading.
 3. **PROCEED.** The reviewer/operator course-corrects on the PR — the right,
    non-blocking channel. This also applies to AI-reviewer forks (CodeRabbit,
@@ -212,11 +212,11 @@ NON-goals: <what you are deliberately NOT doing — the lines the operator would
             most want to correct if your read of the scope is wrong>"
 ```
 
-**2. Post a one-line turn note** so the plan shows up in `bd show {{issue}} --notes`
+**2. Post a one-line turn note** so the plan shows up in the NOTES section of `bd show {{issue}}`
 playback for the mayor patrol:
 
 ```bash
-bd update {{issue}} --notes "turn N: PLAN_PROPOSED — <one-line scope summary>. Proceeding on silence absent a nudge."
+bd update {{issue}} --append-notes "turn N: PLAN_PROPOSED — <one-line scope summary>. Proceeding on silence absent a nudge."
 ```
 
 **3. Emit the plan marker so the mayor patrol / daemon can spot the gate:**
@@ -325,7 +325,7 @@ knowledge exists ONLY in your context window right now. If your session dies
 here, the next polecat starts from zero. Persist it to the bead:
 
 ```bash
-bd update {{issue}} --notes "Exploration findings:
+bd update {{issue}} --append-notes "Exploration findings:
 - <file:line> <what this code does / why it matters>
 - API shape: <endpoint / function signature / response shape>
 - Required fields: <enum values, validation rules, invariants>
@@ -356,7 +356,7 @@ any change where no real knowledge was discovered, record the explicit marker
 and move on — do NOT invent content:
 
 ```bash
-bd update {{issue}} --notes "no-findings: <brief reason, e.g., 'trivial dep bump, no API surface touched'>"
+bd update {{issue}} --append-notes "no-findings: <brief reason, e.g., 'trivial dep bump, no API surface touched'>"
 ```
 
 The `no-findings:` marker is legitimate. Padded fake findings are worse than
@@ -364,12 +364,12 @@ none — they poison the archivist's output.
 
 **For report-only tasks** (audits, reviews, research): your findings ARE the
 deliverable. There are no code changes to commit. You MUST persist all findings
-to the bead via --notes or --design. Without this, your entire work product is
+to the bead via --append-notes or --design. Without this, your entire work product is
 lost when the session ends.
 
 **Re-persist mid-implementation** if you discover something non-obvious during
 coding (an invariant you didn't see before, a gotcha, an error the compiler
-surfaced that reveals an undocumented constraint). Append to --notes. The
+surfaced that reveals an undocumented constraint). Append with --append-notes. The
 archivist collates across all your updates.
 
 **Commit frequently (for code tasks):**
@@ -477,10 +477,10 @@ Alternatives considered:
 Design is for the polished story: a reviewer reading only `bd show {{issue}}`
 should understand *why* the PR looks the way it does.
 
-**2. Append gotchas / surprises discovered during implementation to `--notes`:**
+**2. Append gotchas / surprises discovered during implementation with `--append-notes`:**
 
 ```bash
-bd update {{issue}} --notes "Implementation gotchas:
+bd update {{issue}} --append-notes "Implementation gotchas:
 - <undocumented behavior you tripped on>
 - <constraint discovered by compiler / test runner>
 - <pitfall the next polecat should know about>"
@@ -503,7 +503,7 @@ SKIP (do not pad):
 - Things visible in the PR diff (`git diff` shows those already)
 - Trivial dep bumps or one-line fixes — use the explicit exemption:
   ```bash
-  bd update {{issue}} --notes "no-findings: <brief reason>"
+  bd update {{issue}} --append-notes "no-findings: <brief reason>"
   ```
 
 **4. Verify the persistence took effect:**

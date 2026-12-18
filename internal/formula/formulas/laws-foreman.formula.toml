@@ -17,7 +17,7 @@ for the foreman's specialization: responding to PR review comments across multip
    Your job starts when humans or CI leave comments. You address their feedback.
 
 2. BEAD IS YOUR MEMORY — Every review round, persist what happened to the bead via
-   `bd update <id> --notes "Round N: ..."`. After compaction, re-read bead notes
+   `bd update <id> --append-notes "Round N: ..."`. After compaction, re-read bead notes
    to reconstruct context. Your context window dies; bead notes survive.
 
 3. FIX OR EXPLAIN — For each comment: fix the code (push a commit) or explain why

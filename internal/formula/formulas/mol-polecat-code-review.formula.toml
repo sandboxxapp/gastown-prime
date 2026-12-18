@@ -292,7 +292,7 @@ Update the tracking issue with review summary.
 
 **1. Create summary:**
 ```bash
-bd update {{issue}} --notes "Code review complete.
+bd update {{issue}} --append-notes "Code review complete.
 
 Scope: {{scope}}
 Focus: {{focus}}

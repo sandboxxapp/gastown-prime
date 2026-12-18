@@ -1549,26 +1549,35 @@ func (b *Beads) Release(id string) error {
 }
 
 // ReleaseWithReason moves an in_progress issue back to open status with a reason.
-// The reason is added as a note to the issue for tracking purposes.
+// The reason is appended to the issue's notes for tracking purposes; it never
+// replaces them, because the notes carry the released worker's findings.
 func (b *Beads) ReleaseWithReason(id, reason string) error {
 	if b.store != nil {
+		ctx, cancel := storeCtx()
+		defer cancel()
 		updates := map[string]interface{}{
 			"status":   "open",
 			"assignee": "",
 		}
 		if reason != "" {
-			updates["notes"] = "Released: " + reason
+			note := "Released: " + reason
+			issue, err := b.store.GetIssue(ctx, id)
+			if err != nil {
+				return err
+			}
+			if issue.Notes != "" {
+				note = issue.Notes + "\n" + note
+			}
+			updates["notes"] = note
 		}
-		ctx, cancel := storeCtx()
-		defer cancel()
 		return b.store.UpdateIssue(ctx, id, updates, b.getActor())
 	}
 
 	args := []string{"update", id, "--status=open", "--assignee="}
 
-	// Add reason as a note if provided
+	// Append reason as a note if provided
 	if reason != "" {
-		args = append(args, "--notes=Released: "+reason)
+		args = append(args, "--append-notes=Released: "+reason)
 	}
 
 	_, err := b.run(args...)

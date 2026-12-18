@@ -419,7 +419,7 @@ func logContextDBConceptIDs(hookedBead *beads.Issue, hits []contextDBHit) {
 
 	cmdCtx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(cmdCtx, "bd", "update", hookedBead.ID, "--notes", note)
+	cmd := exec.CommandContext(cmdCtx, "bd", "update", hookedBead.ID, "--append-notes", note)
 	cmd.Env = os.Environ()
 	if err := cmd.Run(); err != nil {
 		contextDBDebugf("failed to log concept_ids on %s: %v", hookedBead.ID, err)

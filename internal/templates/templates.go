@@ -220,7 +220,7 @@ const PolecatLifecycleMarker = "IDLE POLECAT HERESY"
 // that requires overwriting cached CLAUDE.local.md files. The version string
 // is embedded in the template and checked at provision time — if the cached
 // version doesn't match, the file is rewritten with the current template.
-const PolecatTemplateVersion = "v4" // v4: gt exit (auto-commit safety net), domain context injection, no gt done anywhere
+const PolecatTemplateVersion = "v5" // v5: bead notes are appended (--append-notes), never replaced (sbx-gastown-prux69)
 
 // polecatVersionMarker returns the versioned marker string embedded in templates.
 func polecatVersionMarker() string {

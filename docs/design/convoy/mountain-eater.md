@@ -156,7 +156,7 @@ For each polecat that exited without completing its issue:
     increment failure count for this issue (stored as issue note or label)
     if failure_count >= 3:
       bd update <issue> --status=blocked --add-label mountain:skipped
-      bd update <issue> --notes "Skipped by Mountain-Eater after 3 polecat failures"
+      bd update <issue> --append-notes "Skipped by Mountain-Eater after 3 polecat failures"
       log: "Mountain: skipped <issue> after 3 failures"
       # ConvoyManager's next feed will skip this issue (blocked status)
       # and feed the next ready issue instead

@@ -102,6 +102,9 @@ func (m *mockStorage) UpdateIssue(_ context.Context, id string, updates map[stri
 	if v, ok := updates["priority"]; ok {
 		issue.Priority = v.(int)
 	}
+	if v, ok := updates["notes"]; ok {
+		issue.Notes = v.(string)
+	}
 	issue.UpdatedAt = time.Now()
 	return nil
 }
@@ -793,6 +796,31 @@ func TestStoreReleaseWithReason(t *testing.T) {
 	}
 	if string(store.issues["test-1"].Status) != "open" {
 		t.Fatalf("expected status 'open', got %q", store.issues["test-1"].Status)
+	}
+	if got := store.issues["test-1"].Notes; got != "Released: agent stuck" {
+		t.Fatalf("expected notes %q, got %q", "Released: agent stuck", got)
+	}
+}
+
+// The release reason is appended: the notes carry the released worker's
+// findings and other agents' writes, and replacing them destroys both.
+func TestStoreReleaseWithReasonAppendsNotes(t *testing.T) {
+	store := newMockStorage()
+	b := newTestBeads(store)
+
+	store.CreateIssue(context.Background(), &beadsdk.Issue{
+		Title:    "in-progress",
+		Assignee: "agent-1",
+	}, "test")
+	store.issues["test-1"].Status = "in_progress"
+	store.issues["test-1"].Notes = "turn 1: mayor correction"
+
+	if err := b.ReleaseWithReason("test-1", "agent stuck"); err != nil {
+		t.Fatalf("ReleaseWithReason: %v", err)
+	}
+	want := "turn 1: mayor correction\nReleased: agent stuck"
+	if got := store.issues["test-1"].Notes; got != want {
+		t.Fatalf("expected notes %q, got %q", want, got)
 	}
 }
 
